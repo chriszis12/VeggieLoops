@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Veggie Loops - VL Studio</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="styles.css">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-theme">
+  <!-- App Container -->
+  <div id="app" class="vlstudio-container">
+    
+    <!-- Top Navigation / Transport Bar -->
+    <header class="top-bar">
+      <div class="logo-area">
+        <img src="assets/logo.png" alt="Veggie Loops Logo" class="brand-logo">
+        <span class="brand-title">VL Studio</span>
+      </div>
+
+      <!-- Transport Controls -->
+      <div class="transport-controls">
+        <button id="btn-play" class="transport-btn play-btn" title="Play (Space)"><i class="fas fa-play"></i></button>
+        <button id="btn-pause" class="transport-btn" title="Pause"><i class="fas fa-pause"></i></button>
+        <button id="btn-stop" class="transport-btn" title="Stop"><i class="fas fa-stop"></i></button>
+        <button id="btn-record" class="transport-btn rec-btn" title="Record"><i class="fas fa-circle"></i></button>
+        
+        <div class="mode-toggle">
+          <button id="mode-pat" class="mode-btn active">CD</button>
+          <button id="mode-song" class="mode-btn">MIO</button>
+        </div>
+
+        <!-- Position Counter -->
+        <div class="time-display" id="time-display">0:00:00</div>
+
+        <!-- Tempo / BPM Control -->
+        <div class="tempo-box">
+          <span class="label">Tempo:</span>
+          <input type="number" id="bpm-input" value="160.00" step="0.5" min="40" max="300">
+          <span class="sub-label">P: (none)</span>
+        </div>
+
+        <!-- System Meter -->
+        <div class="sys-meters">
+          <div class="meter-item"><i class="fas fa-microchip"></i> $10 MB</div>
+          <div class="meter-item"><i class="fas fa-memory"></i> 0118</div>
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="action-controls">
+        <button id="btn-save-drive" class="action-btn" title="Save to Google Drive (.vlp)"><i class="fab fa-google-drive"></i> Save Drive</button>
+        <button id="btn-import-file" class="action-btn" title="Open .vlp / .flp / .fst File"><i class="fas fa-folder-open"></i> Open FLP/VLP</button>
+        <input type="file" id="file-input" accept=".vlp,.flp,.fst,.wav,.mp3" style="display: none;">
+        <button id="btn-settings" class="action-btn" title="Settings & Customization"><i class="fas fa-cog"></i></button>
+        <button id="btn-export-wav" class="action-btn highlight" title="Export Audio Beat"><i class="fas fa-download"></i></button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Split Window -->
+    <main class="main-workspace">
+      
+      <!-- Left Sidebar: LIBRARY / File Browser -->
+      <aside class="sidebar-library">
+        <div class="panel-header">
+          <i class="fas fa-folder-open"></i> LIBRARY
+          <span class="panel-tools">
+            <i class="fas fa-star"></i>
+            <i class="fas fa-plus"></i>
+            <i class="fas fa-folder"></i>
+            <i class="fas fa-cog"></i>
+          </span>
+        </div>
+        <div class="library-tree" id="library-tree">
+          <!-- Populated by libraryBrowser.js -->
+        </div>
+      </aside>
+
+      <!-- Middle Area: Pattern Grid & Studio Console -->
+      <section class="middle-workspace">
+        
+        <!-- PATTERN GRID (Channel Rack / Step Sequencer) -->
+        <div class="window-panel pattern-grid-panel">
+          <div class="panel-header draggable">
+            <span><i class="fas fa-th-large"></i> PATTERN GRID</span>
+            <div class="panel-window-controls">
+              <span class="minimize"><i class="fas fa-minus"></i></span>
+              <span class="maximize"><i class="fas fa-expand"></i></span>
+              <span class="close"><i class="fas fa-times"></i></span>
+            </div>
+          </div>
+          <div class="panel-body pattern-grid-body">
+            <div class="channel-rack" id="channel-rack">
+              <!-- Channels generated dynamically -->
+            </div>
+            <div class="add-channel-bar">
+              <button id="btn-add-track"><i class="fas fa-plus"></i> Add Instrument / Sample</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STUDIO CONSOLE (Mixer & FX Rack) -->
+        <div class="window-panel console-panel">
+          <div class="panel-header draggable">
+            <span><i class="fas fa-sliders-h"></i> STUDIO CONSOLE</span>
+            <div class="panel-window-controls">
+              <span class="minimize"><i class="fas fa-minus"></i></span>
+              <span class="maximize"><i class="fas fa-expand"></i></span>
+              <span class="close"><i class="fas fa-times"></i></span>
+            </div>
+          </div>
+          <div class="panel-body console-body">
+            <!-- Mixer Channels Faders -->
+            <div class="mixer-channels" id="mixer-channels">
+              <!-- Dynamically populated Master & Inserts 1-7 -->
+            </div>
+
+            <!-- FX Rack Panel for Active Selected Channel -->
+            <div class="fx-rack-panel">
+              <div class="fx-header">
+                <select id="fx-preset-select">
+                  <option>(none)</option>
+                  <option>Trap Punch Master</option>
+                  <option>Vocal Clarity</option>
+                  <option>808 Bass Boost</option>
+                </select>
+                <span class="fx-slot-indicator">V</span>
+              </div>
+              <div class="fx-slot-list" id="fx-slot-list">
+                <div class="fx-slot active" data-fx="eq"><i class="fas fa-chart-line"></i> VL Parametric EQ 2 <input type="checkbox" checked class="fx-enable"></div>
+                <div class="fx-slot" data-fx="compressor"><i class="fas fa-compress-alt"></i> Compressor Maximus <input type="checkbox" checked class="fx-enable"></div>
+                <div class="fx-slot" data-fx="reverb"><i class="fas fa-water"></i> Dynamic Reverb 2 <input type="checkbox" checked class="fx-enable"></div>
+                <div class="fx-slot" data-fx="enhancer"><i class="fas fa-magic"></i> Harmonic Enhancer <input type="checkbox" checked class="fx-enable"></div>
+                <div class="fx-slot" data-fx="clipper"><i class="fas fa-bolt"></i> Soft Clipper <input type="checkbox" checked class="fx-enable"></div>
+                <div class="fx-slot" data-fx="notebook"><i class="fas fa-book-open"></i> Notebook VL <input type="checkbox" class="fx-enable"></div>
+              </div>
+              <div class="fx-visualizer-container">
+                <canvas id="eq-canvas" width="220" height="80"></canvas>
+                <div class="fx-knobs-row">
+                  <div class="knob-group">
+                    <input type="range" min="0" max="100" value="70" id="fx-param-1" class="mini-slider">
+                    <span>Low</span>
+                  </div>
+                  <div class="knob-group">
+                    <input type="range" min="0" max="100" value="50" id="fx-param-2" class="mini-slider">
+                    <span>Mid</span>
+                  </div>
+                  <div class="knob-group">
+                    <input type="range" min="0" max="100" value="80" id="fx-param-3" class="mini-slider">
+                    <span>High</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fx-bottom-route">
+                <select id="fx-out-route"><option>(none)</option></select>
+                <div class="route-btns">
+                  <span>Out 1</span>
+                  <span>Out 2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Right Panel: ARRANGEMENT VIEW (Playlist) -->
+      <section class="arrangement-workspace window-panel">
+        <div class="panel-header draggable">
+          <span><i class="fas fa-align-left"></i> ARRANGEMENT VIEW</span>
+          <div class="panel-window-controls">
+            <span class="minimize"><i class="fas fa-minus"></i></span>
+            <span class="maximize"><i class="fas fa-expand"></i></span>
+            <span class="close"><i class="fas fa-times"></i></span>
+          </div>
+        </div>
+        <div class="panel-body arrangement-body" id="arrangement-body">
+          <!-- Timeline Ruler Header -->
+          <div class="timeline-ruler" id="timeline-ruler">
+            <div class="track-header-spacer">Track Header</div>
+            <div class="ruler-bars" id="ruler-bars">
+              <!-- Bars 0, 2, 6, 12, 16, 17, 19, 20, 21 ... -->
+            </div>
+          </div>
+          <!-- Tracks Container -->
+          <div class="playlist-tracks" id="playlist-tracks">
+            <!-- Playlist Tracks & Audio / Pattern Clips -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3><i class="fas fa-cog"></i> Veggie Loops (VL Studio) Settings</h3>
+          <span class="close-modal" id="close-settings">&times;</span>
+        </div>
+        <div class="modal-body">
+          <div class="setting-group">
+            <label>Audio Engine Output:</label>
+            <select id="audio-out-select">
+              <option>Default Output (Web Audio Driver)</option>
+              <option>ASIO Virtual Driver</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label>Buffer Size / Latency:</label>
+            <select id="buffer-size-select">
+              <option>256 Samples (5.8 ms)</option>
+              <option selected>512 Samples (11.6 ms)</option>
+              <option>1024 Samples (23.2 ms)</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label>Project Auto-Save Interval:</label>
+            <select id="autosave-select">
+              <option>Every 2 Minutes</option>
+              <option selected>Every 5 Minutes</option>
+              <option>Disabled</option>
+            </select>
+          </div>
+          <div class="setting-group">
+            <label>Google Drive Cloud Sync Status:</label>
+            <button id="modal-drive-auth" class="modal-btn"><i class="fab fa-google-drive"></i> Connect Google Drive Account</button>
+          </div>
+          <div class="setting-group">
+            <label>UI Theme Accent Color:</label>
+            <input type="color" id="theme-color" value="#d85888">
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audioEngine.js"></script>
+  <script src="js/flpParser.js"></script>
+  <script src="js/fstParser.js"></script>
+  <script src="js/patternGrid.js"></script>
+  <script src="js/mixerConsole.js"></script>
+  <script src="js/arrangementView.js"></script>
+  <script src="js/libraryBrowser.js"></script>
+  <script src="js/googleDriveService.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
